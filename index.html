@@ -20,8 +20,9 @@
   --line:#E4DACB; --radius:18px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{font-size:17px}
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;min-height:100vh}
+html{font-size:17px;overscroll-behavior:none}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;min-height:100vh;overscroll-behavior:none}
+body.lock{overflow:hidden;touch-action:none}
 .wrap{max-width:480px;margin:0 auto;padding:0 20px 60px;position:relative}
 .serif{font-family:'Gowun Batang',serif}
 
@@ -274,7 +275,7 @@ const starTest={
       sx=this.cv.width/r.width, sy=this.cv.height/r.height;
       return [(p.clientX-r.left)*sx,(p.clientY-r.top)*sy];
     };
-    const start=e=>{e.preventDefault();this.drawing=true;this.pts.push(pos(e));};
+    const start=e=>{e.preventDefault();this.drawing=true;document.body.classList.add('lock');this.pts.push(pos(e));};
     const move=e=>{
       if(!this.drawing)return; e.preventDefault();
       const p=pos(e); this.pts.push(p);
@@ -286,10 +287,13 @@ const starTest={
       }
       if(this.pts.length>15) document.getElementById('starDone').disabled=false;
     };
-    const end=()=>{this.drawing=false;this.pts.push(null)};
+    const end=()=>{this.drawing=false;document.body.classList.remove('lock');this.pts.push(null)};
+    // 그리는 동안 페이지 스크롤 완전 차단 (문서 레벨)
+    document.addEventListener('touchmove',e=>{if(this.drawing)e.preventDefault();},{passive:false});
     this.cv.addEventListener('touchstart',start,{passive:false});
     this.cv.addEventListener('touchmove',move,{passive:false});
     this.cv.addEventListener('touchend',end);
+    this.cv.addEventListener('touchcancel',end);
     this.cv.addEventListener('mousedown',start);
     this.cv.addEventListener('mousemove',move);
     this.cv.addEventListener('mouseup',end);
