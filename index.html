@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>우리 부모님 인지건강 체크 | 로뎀트리</title>
+<meta name="description" content="부모님과 함께 3분이면 하는 인지건강 자가체크. 그리기·말하기 테스트와 일상 관찰 체크리스트로 확인해보세요.">
+<meta property="og:title" content="우리 부모님 인지건강 체크">
+<meta property="og:description" content="그리기·말하기 테스트로 3분 만에 확인하는 인지건강 자가체크. 로뎀트리가 무료로 제공합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mililife00-droid.github.io/brain-check/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF7F0; --card:#FFFFFF; --soft:#F1E9DC; --ink:#3E362E; --sub:#7A6F62;
+  --green:#4C6B50; --green-soft:#7A9E7E; --green-bg:#EAF1EA;
+  --amber:#B26A2E; --amber-bg:#F7EBDD;
+  --red:#A5473C; --red-bg:#F6E6E2;
+  --line:#E4DACB; --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:17px}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:0 20px 60px;position:relative}
+.serif{font-family:'Gowun Batang',serif}
+
+/* watercolor blobs */
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0}
+.blob1{width:280px;height:280px;background:#E8DFC8;top:-80px;right:-100px}
+.blob2{width:240px;height:240px;background:#DCE7DC;bottom:-60px;left:-90px}
+.wrap>*{position:relative;z-index:1}
+
+/* screens */
+.screen{display:none;padding-top:28px;animation:fade .45s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* progress */
+.prog{display:flex;gap:6px;margin-bottom:26px}
+.prog span{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
+.prog span.done{background:var(--green-soft)}
+.step-label{font-size:.82rem;color:var(--sub);letter-spacing:.12em;margin-bottom:8px}
+
+h1{font-size:1.75rem;line-height:1.4;font-weight:700}
+h2{font-size:1.35rem;line-height:1.45;font-weight:700;margin-bottom:10px}
+.desc{color:var(--sub);font-size:.95rem;margin:12px 0 24px}
+.note{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:.88rem;color:var(--sub);margin-top:20px}
+
+.btn{display:block;width:100%;padding:17px;border:none;border-radius:var(--radius);
+  background:var(--green);color:#fff;font-size:1.05rem;font-weight:700;font-family:inherit;
+  cursor:pointer;transition:transform .1s,opacity .2s;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green-soft)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn+.btn{margin-top:12px}
+.btn:focus-visible{outline:3px solid var(--green-soft);outline-offset:2px}
+
+/* intro */
+.intro-hero{text-align:center;padding:36px 0 8px}
+.intro-hero .mark{font-size:2.4rem;display:block;margin-bottom:14px}
+.intro-hero h1{font-size:1.9rem}
+.intro-hero .sub{color:var(--sub);margin:14px 0 30px;font-size:.98rem}
+.intro-list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:26px}
+.intro-list div{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:.95rem}
+.intro-list b{color:var(--green);font-family:'Gowun Batang',serif;min-width:20px}
+
+/* star canvas */
+.canvas-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:18px 0}
+canvas{display:block;width:100%;border-radius:12px;touch-action:none;background:#FDFBF7}
+.canvas-tools{display:flex;gap:10px;margin-top:12px}
+.canvas-tools button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:.92rem;color:var(--sub);cursor:pointer}
+
+/* word test */
+.timer-box{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 20px;margin:18px 0}
+.timer{font-size:3.2rem;font-weight:700;font-family:'Gowun Batang',serif;color:var(--green)}
+.timer.warn{color:var(--amber)}
+.count-big{font-size:2rem;font-weight:700;margin-top:6px}
+.tap-btn{width:150px;height:150px;border-radius:50%;border:none;background:var(--green-soft);color:#fff;touch-action:manipulation;
+  font-size:1.1rem;font-weight:700;font-family:inherit;margin:20px auto 6px;display:block;cursor:pointer;
+  box-shadow:0 6px 18px rgba(76,107,80,.3);transition:transform .08s}
+.tap-btn:active{transform:scale(.93)}
+.tap-btn:disabled{background:var(--line);box-shadow:none}
+
+/* cube */
+.cube-demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;text-align:center;margin:18px 0}
+.cube-demo svg{width:170px;height:170px}
+.cube-demo path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;
+  stroke-dasharray:600;stroke-dashoffset:600;animation:draw 4s ease forwards infinite}
+.cube-demo path.hidden-line{stroke:#9A8F80;stroke-width:1.8;stroke-dasharray:6 6;stroke-dashoffset:0;animation:hidden-fade 4s ease infinite}
+@keyframes hidden-fade{0%,45%{opacity:0}65%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes draw{0%{stroke-dashoffset:600}55%{stroke-dashoffset:0}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.cube-demo path{animation:none;stroke-dashoffset:0}.screen{animation:none}}
+
+.opt{display:block;width:100%;text-align:left;padding:16px 18px;margin-bottom:11px;border-radius:14px;
+  border:1.5px solid var(--line);background:var(--card);font-family:inherit;font-size:.98rem;color:var(--ink);cursor:pointer;transition:all .15s}
+.opt.sel{border-color:var(--green);background:var(--green-bg);font-weight:700}
+
+/* checklist */
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.q-card p{font-size:.97rem;margin-bottom:12px}
+.q-card p em{font-style:normal;font-family:'Gowun Batang',serif;color:var(--green);margin-right:8px;font-weight:700}
+.yn{display:flex;gap:10px}
+.yn button{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:.94rem;color:var(--sub);cursor:pointer;transition:all .15s}
+.yn button.sel-y{border-color:var(--amber);background:var(--amber-bg);color:var(--amber);font-weight:700}
+.yn button.sel-n{border-color:var(--green-soft);background:var(--green-bg);color:var(--green);font-weight:700}
+.chk-count{position:sticky;bottom:12px;text-align:center;font-size:.85rem;color:var(--sub);background:var(--soft);border-radius:20px;padding:8px;margin-top:8px}
+
+/* result */
+.result-badge{text-align:center;padding:34px 24px;border-radius:var(--radius);margin:20px 0 24px}
+.result-badge .lv{font-family:'Gowun Batang',serif;font-size:2rem;font-weight:700;display:block;margin:6px 0}
+.result-badge .lv-sub{font-size:.92rem;opacity:.85}
+.r-good{background:var(--green-bg);color:var(--green)}
+.r-mid{background:var(--amber-bg);color:var(--amber)}
+.r-high{background:var(--red-bg);color:var(--red)}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:22px}
+.detail h3{font-size:.95rem;margin-bottom:10px;color:var(--sub);font-weight:500}
+.detail .row{display:flex;justify-content:space-between;padding:7px 0;font-size:.95rem;border-bottom:1px dashed var(--line)}
+.detail .row:last-child{border:none}
+.detail .row b{font-weight:700}
+.tag-good{color:var(--green)}.tag-mid{color:var(--amber)}.tag-high{color:var(--red)}
+.guide{font-size:.95rem;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:22px}
+.guide h3{font-size:1.05rem;margin-bottom:10px;font-family:'Gowun Batang',serif}
+.guide li{margin:8px 0 8px 18px}
+
+footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);text-align:center;font-size:.82rem;color:var(--sub)}
+footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+<div class="wrap">
+
+<!-- ══════════ 인트로 ══════════ -->
+<section class="screen on" id="s-intro">
+  <div class="intro-hero">
+    <span class="mark">🌿</span>
+    <h1 class="serif">우리 부모님<br>인지건강 체크</h1>
+    <p class="sub">그리기 · 말하기 테스트와 일상 관찰로<br>부모님의 인지건강을 살펴보세요 (약 3분)</p>
+  </div>
+  <div class="intro-list">
+    <div><b class="serif">一</b><span>별 모양 따라 그리기 — 부모님이 직접</span></div>
+    <div><b class="serif">二</b><span>30초 동물 이름 말하기 — 함께 진행</span></div>
+    <div><b class="serif">三</b><span>정육면체 그리기 — 종이와 펜으로</span></div>
+    <div><b class="serif">四</b><span>일상 관찰 체크 15가지 — 보호자가 체크</span></div>
+  </div>
+  <button class="btn" onclick="go('s-star')">시작하기</button>
+  <p class="note">이 체크는 의료적 진단이 아닌 인지건강 자가점검 도구입니다. 결과와 관계없이 걱정되는 변화가 있다면 전문기관 상담을 권해드립니다.</p>
+</section>
+
+<!-- ══════════ 1. 별 그리기 ══════════ -->
+<section class="screen" id="s-star">
+  <div class="prog"><span class="done"></span><span></span><span></span><span></span></div>
+  <p class="step-label">테스트 1 / 4</p>
+  <h2 class="serif">별 모양 따라 그리기</h2>
+  <p class="desc">부모님께 휴대폰을 건네주세요. 점선을 따라 손가락으로 별을 그려주시면 됩니다.</p>
+  <div class="canvas-box">
+    <canvas id="starCanvas" width="400" height="400" aria-label="별 모양 따라 그리기 영역"></canvas>
+    <div class="canvas-tools">
+      <button onclick="starTest.reset()">다시 그리기</button>
+    </div>
+  </div>
+  <button class="btn" id="starDone" onclick="starTest.finish()" disabled>다 그렸어요</button>
+</section>
+
+<!-- ══════════ 2. 단어 말하기 ══════════ -->
+<section class="screen" id="s-word">
+  <div class="prog"><span class="done"></span><span class="done"></span><span></span><span></span></div>
+  <p class="step-label">테스트 2 / 4</p>
+  <h2 class="serif">30초 동물 이름 말하기</h2>
+  <p class="desc">부모님께 이렇게 말씀해주세요.<br><b>"30초 동안 동물 이름을 최대한 많이 말해보세요."</b><br>부모님이 동물 이름을 하나 말할 때마다 아래 버튼을 눌러주세요.</p>
+  <div class="timer-box">
+    <div class="timer" id="timer">30</div>
+    <div class="count-big"><span id="wordCount">0</span>개</div>
+    <button class="tap-btn" id="tapBtn" onclick="wordTest.tap()">시작</button>
+    <p style="font-size:.85rem;color:var(--sub)">같은 동물을 반복하면 세지 않아요</p>
+    <div class="canvas-tools" style="margin-top:14px"><button onclick="wordTest.reset()">다시 하기</button></div>
+  </div>
+  <button class="btn" id="wordDone" onclick="wordTest.finish()" disabled>다음으로</button>
+</section>
+
+<!-- ══════════ 3. 정육면체 ══════════ -->
+<section class="screen" id="s-cube">
+  <div class="prog"><span class="done"></span><span class="done"></span><span class="done"></span><span></span></div>
+  <p class="step-label">테스트 3 / 4</p>
+  <h2 class="serif">정육면체 그리기</h2>
+  <p class="desc">종이와 펜을 준비해주세요. 아래 그림을 보여드리고, 부모님이 <b>보면서 그대로</b> 따라 그리시게 해주세요.</p>
+  <div class="cube-demo" aria-label="정육면체 예시 그림">
+    <svg viewBox="0 0 200 200">
+      <path d="M50 70 L130 70 L130 150 L50 150 Z M50 70 L85 40 L165 40 L130 70 M165 40 L165 120 L130 150"/>
+      <path class="hidden-line" d="M85 40 L85 120 M85 120 L50 150 M85 120 L165 120"/>
+    </svg>
+    <p style="font-size:.85rem;color:var(--sub)">이 그림을 종이에 따라 그려보세요</p>
+  </div>
+  <p class="desc" style="margin-bottom:14px">그리신 결과가 어땠나요?</p>
+  <button class="opt" onclick="cubeTest.pick(this,0)">입체감 있게 잘 그리셨어요</button>
+  <button class="opt" onclick="cubeTest.pick(this,1)">모양은 비슷한데 입체감이 부족했어요</button>
+  <button class="opt" onclick="cubeTest.pick(this,2)">보면서도 그리기 어려워하셨어요</button>
+  <button class="btn" id="cubeDone" onclick="go('s-check')" disabled>다음으로</button>
+</section>
+
+<!-- ══════════ 4. 체크리스트 ══════════ -->
+<section class="screen" id="s-check">
+  <div class="prog"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span></div>
+  <p class="step-label">테스트 4 / 4</p>
+  <h2 class="serif">일상 관찰 체크</h2>
+  <p class="desc">최근 3개월 부모님의 모습을 떠올리며 답해주세요.</p>
+  <div id="qList"></div>
+  <div class="chk-count"><span id="answered">0</span> / 15 답변 완료</div>
+  <button class="btn" id="checkDone" onclick="showResult()" disabled style="margin-top:16px">결과 보기</button>
+</section>
+
+<!-- ══════════ 결과 ══════════ -->
+<section class="screen" id="s-result">
+  <p class="step-label">체크 결과</p>
+  <h2 class="serif" id="rTitle">결과</h2>
+  <div class="result-badge" id="rBadge">
+    <span class="lv-sub">우리 부모님 인지건강</span>
+    <span class="lv" id="rLevel"></span>
+    <span class="lv-sub" id="rSub"></span>
+  </div>
+  <div class="detail">
+    <h3>영역별 결과</h3>
+    <div class="row"><span>별 따라 그리기</span><b id="dStar"></b></div>
+    <div class="row"><span>동물 이름 말하기</span><b id="dWord"></b></div>
+    <div class="row"><span>정육면체 그리기</span><b id="dCube"></b></div>
+    <div class="row"><span>일상 관찰 체크</span><b id="dCheck"></b></div>
+  </div>
+  <div class="guide" id="rGuide"></div>
+  <div id="rActions"></div>
+  <p class="note">이 결과는 의료적 진단이 아닙니다. 정확한 검사는 가까운 치매안심센터(전국 보건소)에서 무료로 받으실 수 있습니다.</p>
+  <button class="btn ghost" onclick="location.reload()" style="margin-top:16px">처음부터 다시 하기</button>
+</section>
+
+<footer>
+  이 체크 도구는 <b>로뎀트리</b>가 어르신과 가족의 건강한 일상을 응원하며 무료로 제공합니다.<br>
+  문의 로뎀트리 : 031-907-5900
+</footer>
+</div>
+
+<script>
+const S={star:null,word:null,cube:null,check:null};
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0});
+  if(id==='s-star') starTest.init();
+}
+
+/* ── 1. 별 그리기 ── */
+const starTest={
+  cv:null,ctx:null,pts:[],guide:[],drawing:false,inited:false,
+  init(){
+    if(this.inited){return} this.inited=true;
+    this.cv=document.getElementById('starCanvas');
+    this.ctx=this.cv.getContext('2d');
+    // 별 꼭짓점 (5각 별)
+    const cx=200,cy=210,R=150,r=60,v=[];
+    for(let i=0;i<10;i++){
+      const ang=-Math.PI/2+i*Math.PI/5, rad=i%2===0?R:r;
+      v.push([cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)]);
+    }
+    // 가이드 샘플 점 (변마다 보간)
+    for(let i=0;i<10;i++){
+      const a=v[i],b=v[(i+1)%10];
+      for(let t=0;t<1;t+=.1) this.guide.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+    }
+    this.v=v;
+    this.reset();
+    const pos=e=>{
+      const r=this.cv.getBoundingClientRect(),
+      p=e.touches?e.touches[0]:e,
+      sx=this.cv.width/r.width, sy=this.cv.height/r.height;
+      return [(p.clientX-r.left)*sx,(p.clientY-r.top)*sy];
+    };
+    const start=e=>{e.preventDefault();this.drawing=true;this.pts.push(pos(e));};
+    const move=e=>{
+      if(!this.drawing)return; e.preventDefault();
+      const p=pos(e); this.pts.push(p);
+      const n=this.pts.length;
+      if(n>1){
+        this.ctx.strokeStyle='#4C6B50';this.ctx.lineWidth=4;this.ctx.lineCap='round';
+        this.ctx.beginPath();
+        this.ctx.moveTo(...this.pts[n-2]);this.ctx.lineTo(...p);this.ctx.stroke();
+      }
+      if(this.pts.length>15) document.getElementById('starDone').disabled=false;
+    };
+    const end=()=>{this.drawing=false;this.pts.push(null)};
+    this.cv.addEventListener('touchstart',start,{passive:false});
+    this.cv.addEventListener('touchmove',move,{passive:false});
+    this.cv.addEventListener('touchend',end);
+    this.cv.addEventListener('mousedown',start);
+    this.cv.addEventListener('mousemove',move);
+    this.cv.addEventListener('mouseup',end);
+  },
+  reset(){
+    this.pts=[];document.getElementById('starDone').disabled=true;
+    const c=this.ctx;c.clearRect(0,0,400,400);
+    c.strokeStyle='#C9BDA8';c.lineWidth=2;c.setLineDash([7,8]);
+    c.beginPath();c.moveTo(...this.v[0]);
+    for(let i=1;i<10;i++)c.lineTo(...this.v[i]);
+    c.closePath();c.stroke();c.setLineDash([]);
+  },
+  finish(){
+    const trace=this.pts.filter(p=>p);
+    let hit=0;
+    for(const g of this.guide){
+      if(trace.some(p=>Math.hypot(p[0]-g[0],p[1]-g[1])<26))hit++;
+    }
+    const cov=hit/this.guide.length;
+    S.star=cov>=.72?0:cov>=.45?1:2;
+    go('s-word');
+  }
+};
+
+/* ── 2. 단어 말하기 ── */
+const wordTest={
+  n:0,t:30,started:false,iv:null,
+  reset(){
+    clearInterval(this.iv);this.n=0;this.t=30;this.started=false;
+    const tm=document.getElementById('timer');
+    tm.textContent='30';tm.classList.remove('warn');
+    document.getElementById('wordCount').textContent='0';
+    const btn=document.getElementById('tapBtn');
+    btn.disabled=false;btn.textContent='시작';
+    document.getElementById('wordDone').disabled=true;
+  },
+  tap(){
+    const btn=document.getElementById('tapBtn');
+    if(!this.started){
+      this.started=true;btn.textContent='+1';
+      this.iv=setInterval(()=>{
+        this.t--;
+        const tm=document.getElementById('timer');
+        tm.textContent=this.t;
+        if(this.t<=10)tm.classList.add('warn');
+        if(this.t<=0){
+          clearInterval(this.iv);btn.disabled=true;btn.textContent='종료';
+          tm.textContent='끝!';
+          document.getElementById('wordDone').disabled=false;
+        }
+      },1000);
+      return;
+    }
+    if(this.t>0){this.n++;document.getElementById('wordCount').textContent=this.n;}
+  },
+  finish(){
+    S.word=this.n>=10?0:this.n>=6?1:2;
+    go('s-cube');
+  }
+};
+
+/* ── 3. 정육면체 ── */
+const cubeTest={
+  pick(el,v){
+    document.querySelectorAll('#s-cube .opt').forEach(o=>o.classList.remove('sel'));
+    el.classList.add('sel');S.cube=v;
+    document.getElementById('cubeDone').disabled=false;
+  }
+};
+
+/* ── 4. 체크리스트 ── */
+const QS=[
+"며칠 전 일(방문, 약속, 대화)을 자주 잊으시나요?",
+"같은 질문을 반복해서 물으시나요?",
+"자주 쓰는 물건(안경, 휴대폰)을 둔 곳을 못 찾으시나요?",
+"뉴스나 드라마 줄거리를 기억하기 어려워하시나요?",
+"외출 후 익숙한 길을 헷갈리신 적이 있나요?",
+"약 드시는 시간을 자주 놓치시나요?",
+"옷 입는 순서를 헷갈리거나 어려워하시나요?",
+"평소 하시던 요리가 서툴러지셨나요?",
+"은행 업무나 가전제품 사용이 어려워 보이나요?",
+"청소·세탁 등 집안일에 관심이 줄었나요?",
+"짜증이나 무기력 등 기분 변화가 커지셨나요?",
+"가족·친구 만나는 것을 피하려 하시나요?",
+"평소 즐기던 취미에 흥미를 잃으셨나요?",
+"수면 패턴이 바뀌셨나요? (낮밤 바뀜 등)",
+"같은 행동을 반복하는 일이 늘었나요?"];
+const ans=new Array(15).fill(null);
+(function(){
+  const box=document.getElementById('qList');
+  QS.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q-card';
+    d.innerHTML=`<p><em>${String(i+1).padStart(2,'0')}</em>${q}</p>
+    <div class="yn">
+      <button onclick="pickQ(${i},1,this)">예</button>
+      <button onclick="pickQ(${i},0,this)">아니요</button>
+    </div>`;
+    box.appendChild(d);
+  });
+})();
+function pickQ(i,v,el){
+  ans[i]=v;
+  const btns=el.parentElement.children;
+  btns[0].className=v===1?'sel-y':'';
+  btns[1].className=v===0?'sel-n':'';
+  const done=ans.filter(a=>a!==null).length;
+  document.getElementById('answered').textContent=done;
+  if(done===15)document.getElementById('checkDone').disabled=false;
+}
+
+/* ── 결과 ── */
+const TAG=['<span class="tag-good">양호</span>','<span class="tag-mid">관심 필요</span>','<span class="tag-high">저하 의심</span>'];
+function showResult(){
+  S.check=ans.reduce((a,b)=>a+b,0);
+  const risk=(S.star+S.word+S.cube)*2+S.check;
+  const lv=risk<=4?0:risk<=11?1:2;
+
+  document.getElementById('dStar').innerHTML=TAG[S.star];
+  document.getElementById('dWord').innerHTML=TAG[S.word];
+  document.getElementById('dCube').innerHTML=TAG[S.cube];
+  document.getElementById('dCheck').innerHTML=`${S.check}개 해당 · `+TAG[S.check<=3?0:S.check<=8?1:2];
+
+  const badge=document.getElementById('rBadge'),
+        level=document.getElementById('rLevel'),
+        sub=document.getElementById('rSub'),
+        guide=document.getElementById('rGuide'),
+        act=document.getElementById('rActions');
+
+  if(lv===0){
+    badge.className='result-badge r-good';level.textContent='양호';
+    sub.textContent='현재 특별한 인지 저하 신호는 보이지 않아요';
+    guide.innerHTML=`<h3>건강 유지를 위한 습관</h3><ul>
+      <li>주 3회 이상 걷기 등 규칙적인 운동</li>
+      <li>가족·친구와 자주 대화하기</li>
+      <li>독서, 화투, 바둑 등 두뇌 활동 즐기기</li>
+      <li>1년에 한 번 정기 체크 권장</li></ul>`;
+    act.innerHTML='';
+  }else if(lv===1){
+    badge.className='result-badge r-mid';level.textContent='관심 필요';
+    sub.textContent='일부 항목에서 변화가 관찰됐어요';
+    guide.innerHTML=`<h3>지금 해보시면 좋은 것</h3><ul>
+      <li>3개월 후 이 체크를 다시 해보세요</li>
+      <li>메모 습관, 규칙적인 생활 리듬 만들기</li>
+      <li>변화가 계속되면 치매안심센터에서 무료 정밀검사를 받아보세요</li></ul>`;
+    act.innerHTML=`<a class="btn ghost" href="tel:18999988">치매상담콜센터 1899-9988 (무료)</a>`;
+  }else{
+    badge.className='result-badge r-high';level.textContent='상담 권장';
+    sub.textContent='전문기관의 정확한 검사를 받아보시길 권해요';
+    guide.innerHTML=`<h3>이렇게 해보세요</h3><ul>
+      <li>가까운 <b>치매안심센터</b>(전국 보건소 내)에서 무료 정밀 선별검사를 받을 수 있어요</li>
+      <li>조기에 발견하면 진행을 늦출 방법이 많습니다</li>
+      <li>혼자 걱정하지 마시고 가족과 함께 상의하세요</li></ul>`;
+    act.innerHTML=`<a class="btn" href="tel:18999988">치매상담콜센터 1899-9988 (무료)</a>`;
+  }
+  go('s-result');
+}
+</script>
+</body>
+</html>
